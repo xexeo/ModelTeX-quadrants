@@ -1,0 +1,133 @@
+%%
+%% This is file `modeltex-quadrants.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-quadrants.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexéo. LPPL 1.3c or later.
+%% Generated file. Edit the dtx source.
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-quadrants}[2026/12/19 v0.1.0 Quadrant charts and analysis cubes]
+\RequirePackage{modeltex-base}
+\definecolor{mtQuadrantInk}{HTML}{274269}
+\definecolor{mtQuadrantOne}{HTML}{E4F1F6}
+\definecolor{mtQuadrantTwo}{HTML}{E8EDF9}
+\definecolor{mtQuadrantThree}{HTML}{F1F4FA}
+\definecolor{mtQuadrantFour}{HTML}{DFEDF9}
+\tikzset{
+  analysis axes/.style={draw=mtQuadrantInk,line width=.55pt},
+  analysis split/.style={draw=mtQuadrantInk!65,densely dashed,line width=.45pt},
+  analysis title/.style={font=\small\bfseries,text=mtQuadrantInk,align=center},
+  analysis mark/.style={circle,fill=mtQuadrantInk,inner sep=1.9pt},
+  analysis label/.style={font=\small,text=mtQuadrantInk,align=center,inner sep=2pt},
+  analysis cube back/.style={analysis axes,densely dotted,draw=mtQuadrantInk!55}
+}
+\pgfkeys{
+  /modeltex quadrants/.is family,/modeltex quadrants,
+  width/.store in=\mtquadrantwidth,
+  height/.store in=\mtquadrantheight,
+  x min/.store in=\mtquadrantxmin,x max/.store in=\mtquadrantxmax,
+  y min/.store in=\mtquadrantymin,y max/.store in=\mtquadrantymax,
+  x split/.store in=\mtquadrantxsplit,y split/.store in=\mtquadrantysplit,
+  x label/.store in=\mtquadrantxlabel,y label/.store in=\mtquadrantylabel,
+  upper left/.store in=\mtquadrantul,upper right/.store in=\mtquadrantur,
+  lower left/.store in=\mtquadrantll,lower right/.store in=\mtquadrantlr,
+  lower left color/.store in=\mtquadrantcolorll,
+  lower right color/.store in=\mtquadrantcolorlr,
+  upper left color/.store in=\mtquadrantcolorul,
+  upper right color/.store in=\mtquadrantcolorur,
+  defaults/.style={width=100mm,height=64mm,x min=0,x max=1,y min=0,y max=1,
+    x split=auto,y split=auto,x label={},y label={},upper left={},upper right={},
+    lower left={},lower right={},lower left color=mtQuadrantThree,
+    lower right color=mtQuadrantFour,upper left color=mtQuadrantTwo,
+    upper right color=mtQuadrantOne}
+}
+\newcommand{\mtquadrantvalidate}{%
+  \def\mtquadrantauto{auto}%
+  \ifx\mtquadrantxsplit\mtquadrantauto
+    \pgfmathsetmacro{\mtquadrantxsplit}{(\mtquadrantxmin+\mtquadrantxmax)/2}%
+  \fi
+  \ifx\mtquadrantysplit\mtquadrantauto
+    \pgfmathsetmacro{\mtquadrantysplit}{(\mtquadrantymin+\mtquadrantymax)/2}%
+  \fi
+  \pgfmathparse{(\mtquadrantxmax>\mtquadrantxmin)&&(\mtquadrantymax>\mtquadrantymin)
+    &&(\mtquadrantxsplit>\mtquadrantxmin)&&(\mtquadrantxsplit<\mtquadrantxmax)
+    &&(\mtquadrantysplit>\mtquadrantymin)&&(\mtquadrantysplit<\mtquadrantymax)}%
+  \ifdim\pgfmathresult pt<1pt
+    \PackageError{modeltex-quadrants}{Invalid ranges or splits}
+      {Set each maximum above its minimum and put each split inside its axis.}%
+    \pgfkeys{/modeltex quadrants,x min=0,x max=1,y min=0,y max=1,x split=.5,y split=.5}%
+  \fi
+}
+\newcommand{\mtquadrantdraw}{%
+  \fill[\mtquadrantcolorll] (0,0) rectangle (\mtquadrantxs,\mtquadrantys);
+  \fill[\mtquadrantcolorlr] (\mtquadrantxs,0) rectangle (1,\mtquadrantys);
+  \fill[\mtquadrantcolorul] (0,\mtquadrantys) rectangle (\mtquadrantxs,1);
+  \fill[\mtquadrantcolorur] (\mtquadrantxs,\mtquadrantys) rectangle (1,1);
+  \draw[analysis axes] (0,0) rectangle (1,1);
+  \draw[analysis split] (\mtquadrantxs,0) -- (\mtquadrantxs,1);
+  \draw[analysis split] (0,\mtquadrantys) -- (1,\mtquadrantys);
+  \node[analysis title,below right] at (0,1) {\mtquadrantul};
+  \node[analysis title,below right] at (\mtquadrantxs,1) {\mtquadrantur};
+  \node[analysis title,below right] at (0,\mtquadrantys) {\mtquadrantll};
+  \node[analysis title,below right] at (\mtquadrantxs,\mtquadrantys) {\mtquadrantlr};
+  \node[analysis label,below] at (.5,0) {\mtquadrantxlabel};
+  \node[analysis label,above,rotate=90] at (0,.5) {\mtquadrantylabel};
+}
+\NewDocumentEnvironment{analysisquadrants}{O{}}
+  {%
+    \pgfkeys{/modeltex quadrants,defaults,#1}\mtquadrantvalidate
+    \pgfmathsetmacro{\mtquadrantxs}{(\mtquadrantxsplit-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}
+    \pgfmathsetmacro{\mtquadrantys}{(\mtquadrantysplit-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}
+    \begin{tikzpicture}[x=\mtquadrantwidth,y=\mtquadrantheight]
+      \mtquadrantdraw
+  }
+  {\end{tikzpicture}}
+\NewDocumentCommand\QuadrantPoint{O{above right} m m m}
+  {%
+    \pgfmathsetmacro{\mtquadrantpx}{(#2-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}
+    \pgfmathsetmacro{\mtquadrantpy}{(#3-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}
+    \node[analysis mark] at (\mtquadrantpx,\mtquadrantpy) {};
+    \node[analysis label,#1] at (\mtquadrantpx,\mtquadrantpy) {#4};
+  }
+
+\pgfkeys{
+  /modeltex cube/.is family,/modeltex cube,
+  size/.store in=\mtcubesize,
+  x label/.store in=\mtcubexlabel,y label/.store in=\mtcubeylabel,z label/.store in=\mtcubezlabel,
+  defaults/.style={size=42mm,x label={},y label={},z label={}}
+}
+\newcommand{\mtcubedraw}{%
+  \fill[mtQuadrantThree] (0,0,0)--(1,0,0)--(1,0,1)--(0,0,1)--cycle;
+  \fill[mtQuadrantOne] (1,0,0)--(1,1,0)--(1,1,1)--(1,0,1)--cycle;
+  \fill[mtQuadrantTwo] (0,0,1)--(1,0,1)--(1,1,1)--(0,1,1)--cycle;
+  \draw[analysis cube back] (0,0,0)--(0,1,0)--(1,1,0) (0,1,0)--(0,1,1);
+  \draw[analysis axes] (0,0,0)--(1,0,0)--(1,1,0)--(1,1,1)--(0,1,1)
+    --(0,0,1)--cycle (0,0,1)--(1,0,1)--(1,1,1) (1,0,0)--(1,0,1);
+  \draw[analysis split] (.5,0,0)--(.5,0,1)--(.5,1,1)
+    (0,0,.5)--(1,0,.5)--(1,1,.5) (1,.5,0)--(1,.5,1)--(0,.5,1);
+  \node[analysis label,below] at (.5,0,0) {\mtcubexlabel};
+  \node[analysis label,below right] at (1,.5,0) {\mtcubeylabel};
+  \node[analysis label,left] at (0,0,.5) {\mtcubezlabel};
+}
+\NewDocumentEnvironment{analysiscube}{O{}}
+  {%
+    \pgfkeys{/modeltex cube,defaults,#1}%
+    \pgfmathsetlengthmacro{\mtcubedepthx}{.55*(\mtcubesize)}%
+    \pgfmathsetlengthmacro{\mtcubedepthy}{.34*(\mtcubesize)}%
+    \begin{tikzpicture}[
+      x={(\mtcubesize,0pt)},
+      y={(\mtcubedepthx,\mtcubedepthy)},
+      z={(0pt,\mtcubesize)}]
+      \mtcubedraw
+  }
+  {\end{tikzpicture}}
+\NewDocumentCommand\CubePoint{O{above right} m m m m}
+  {%
+    \node[analysis mark] at (#2,#3,#4) {};
+    \node[analysis label,#1] at (#2,#3,#4) {#5};
+  }
+\endinput
+%%
+%% End of file `modeltex-quadrants.sty'.

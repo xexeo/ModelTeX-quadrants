@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>modeltex-quadrants · Gráficos de quadrantes e cubos de análise</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+body{font:16px/1.55 system-ui,sans-serif;margin:2rem auto;padding:0 1rem;max-width:780px;color:#1b2540;background:#f7f9fc}
+img{width:min(100%,460px);height:auto} nav{display:flex;flex-wrap:wrap;gap:1rem}
+pre{overflow:auto;background:#eaf0f6;padding:1rem} a{color:#204c70}
+</style>
+<main>
+<nav><a href="https://xexeo.github.io/ModelTeX/">ModelTeX</a><a href="../">English</a></nav>
+<img src="../logo.svg" alt="modeltex-quadrants">
+<h1>Gráficos de quadrantes e cubos de análise</h1>
+<p>Gráficos de quatro quadrantes com eixos numéricos e cubos projetados com três critérios.</p>
+<nav><a href="../manual.pdf">Manual</a><a href="../demo.pdf">PDF</a><a href="../modeltex-quadrants.sty">.sty</a></nav>
+<pre><code>\usepackage{modeltex-quadrants}
+\begin{analysisquadrants}[x label=Interesse,y label=Poder,
+  upper right=Gerenciar de perto]
+  \QuadrantPoint{.75}{.8}{Patrocinador}
+\end{analysisquadrants}
+\begin{analysiscube}[x label=Valor,y label=Urgência,z label=Confiança]
+  \CubePoint{.65}{.4}{.8}{A}
+\end{analysiscube}</code></pre>
+</main>
+</html>
