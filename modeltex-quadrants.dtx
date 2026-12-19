@@ -5,6 +5,9 @@
 \usepackage[T1]{fontenc}
 \usepackage{modeltex-quadrants}
 \usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
 \begin{document}
   \DocInput{modeltex-quadrants.dtx}
 \end{document}
@@ -45,7 +48,7 @@
 % defined in an optional extension with its public declaration primitives.
 % \StopEventually{}
 % \section{Implementation}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \ProvidesPackage{modeltex-quadrants}[2026/12/19 v0.1.0 Quadrant charts and analysis cubes]
@@ -169,4 +172,4 @@
     \node[analysis label,#1] at (#2,#3,#4) {#5};
   }
 %</package>
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
