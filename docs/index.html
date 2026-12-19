@@ -1,27 +1,354 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>modeltex-quadrants · Quadrant charts and analysis cubes</title>
-<link rel="icon" href="favicon.svg">
-<style>
-body{font:16px/1.55 system-ui,sans-serif;margin:2rem auto;padding:0 1rem;max-width:780px;color:#1b2540;background:#f7f9fc}
-img{width:min(100%,460px);height:auto} nav{display:flex;flex-wrap:wrap;gap:1rem}
-pre{overflow:auto;background:#eaf0f6;padding:1rem} a{color:#204c70}
-</style>
-<main>
-<nav><a href="https://xexeo.github.io/ModelTeX/">ModelTeX</a><a href="pt/">Português</a></nav>
-<img src="logo.svg" alt="modeltex-quadrants">
-<h1>Quadrant charts and analysis cubes</h1>
-<p>Four-quadrant charts with numeric axes and projected cubes with three criteria.</p>
-<nav><a href="manual.pdf">Manual</a><a href="demo.pdf">PDF</a><a href="modeltex-quadrants.sty">.sty</a></nav>
-<pre><code>\usepackage{modeltex-quadrants}
-\begin{analysisquadrants}[x label=Interesse,y label=Poder,
-  upper right=Gerenciar de perto]
-  \QuadrantPoint{.75}{.8}{Patrocinador}
-\end{analysisquadrants}
-\begin{analysiscube}[x label=Valor,y label=Urgência,z label=Confiança]
-  \CubePoint{.65}{.4}{.8}{A}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>modeltex-quadrants — Quadrant Charts and Analysis Cubes for LaTeX &amp; TikZ</title>
+  <meta name="description" content="Four-quadrant strategic matrices with numeric data scales and three-criterion projected analysis cubes in LaTeX/TikZ.">
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-quadrants/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-quadrants/pt/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="mtx-bar" id="modeltex-bar"><div class="wrap mtx-inner"><a class="mtx-brand" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a><span class="mtx-tag">Diagrams for LaTeX &amp; TikZ</span><span class="mtx-links" aria-label="All packages"><a href="https://xexeo.github.io/ModelTeX-bpmn/">BPMN</a><a href="https://xexeo.github.io/ModelTeX-uml/">UML</a><a href="https://xexeo.github.io/ModelTeX-er/">ER</a><a href="https://xexeo.github.io/ModelTeX-dfd/">DFD</a><a href="https://xexeo.github.io/ModelTeX-idef/">IDEF</a><a href="https://xexeo.github.io/ModelTeX-pertcpm/">PERT/CPM</a><a href="https://xexeo.github.io/ModelTeX-aris/">ARIS</a><a href="https://xexeo.github.io/ModelTeX-organogram/">Organogram</a><a href="https://xexeo.github.io/ModelTeX-archimate/">ArchiMate</a><a href="https://xexeo.github.io/ModelTeX-tables/">Tables</a><a class="mtx-current" href="https://xexeo.github.io/ModelTeX-quadrants/">Quadrants</a></span></div></div>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="nav-brand" href="./">
+        <img src="favicon.svg" alt="modeltex-quadrants icon">
+        <span>ModelTeX<span class="suffix">-quadrants</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#examples">Examples</a>
+        <a href="#install">Install</a>
+        <a href="#family">Family</a>
+        <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+        <a href="https://github.com/xexeo/ModelTeX-quadrants" rel="noopener" target="_blank">GitHub ↗</a>
+        <span class="lang-switch" aria-label="Language">
+          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
+          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-logo-wrap">
+          <img class="hero-logo" src="logo.png" alt="modeltex-quadrants logo">
+        </div>
+        <div class="badges">
+          <span class="badge stable">v0.1.0</span>
+          <span class="badge neutral">LaTeX / TikZ</span>
+          <span class="badge neutral">LPPL 1.3c</span>
+        </div>
+        <h1>Quadrant charts and 3D analysis cubes for LaTeX</h1>
+        <p class="lead">Plot stakeholder matrices, prioritization grids, portfolio charts, and three-criterion projected cubes directly in TikZ with numeric data coordinates, custom splits, and clean visual styling.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="manual.pdf">Manual (PDF)</a>
+          <a class="btn btn-secondary" href="demo.pdf">Demo (PDF)</a>
+          <a class="btn btn-secondary" href="modeltex-quadrants.sty" download>Download .sty</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-quadrants" rel="noopener" target="_blank">GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="overview">
+      <div class="wrap">
+        <h2 class="sec-title">What it provides</h2>
+        <p class="sec-sub">Built on <code>modeltex-base</code>, offering a concise declarative layer on top of standard TikZ styles.</p>
+        <div class="cards-3">
+          <article class="card">
+            <span class="pill-tag">2D Matrices</span>
+            <h3>Quadrant charts</h3>
+            <p>Configure data bounds (<code>x min</code>, <code>x max</code>, <code>y min</code>, <code>y max</code>), automatic or explicit split lines (<code>x split</code>, <code>y split</code>), quadrant titles, and per-quadrant background colors, then place items with <code>\QuadrantPoint</code>.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">3D Cubes</span>
+            <h3>Analysis cubes</h3>
+            <p>Draw three-criterion projected unit cubes with <code>analysiscube</code>, midpoint plane divisions at <code>0.5</code>, axis labels (<code>x label</code>, <code>y label</code>, <code>z label</code>), and normalized points via <code>\CubePoint</code>.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">TikZ Layer</span>
+            <h3>Customizable &amp; composable</h3>
+            <p>Tune <code>analysis axes</code>, <code>analysis split</code>, <code>analysis title</code>, <code>analysis mark</code>, <code>analysis label</code>, and <code>analysis cube back</code> styles, or add TikZ overlays directly inside either environment.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples">
+      <div class="wrap">
+        <h2 class="sec-title">Examples</h2>
+        <p class="sec-sub">Every figure below is compiled directly from its standalone LaTeX source in <code>examples/</code>.</p>
+
+        <article class="ex-card">
+          <div class="ex-head">
+            <h3>1. Stakeholder Power vs. Interest Matrix</h3>
+            <span class="ex-tag">analysisquadrants</span>
+          </div>
+          <p class="ex-desc">A classic stakeholder management grid on a <code>0..10</code> scale with an asymmetric split (<code>x split=5.5</code>, <code>y split=5</code>) and tailored label placements via <code>\QuadrantPoint[placement]</code>.</p>
+          <div class="ex-split">
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+              <pre><code>\begin{analysisquadrants}[
+  width=116mm,height=72mm,
+  x min=0,x max=10,y min=0,y max=10,
+  x split=5.5,y split=5,
+  x label=Interest,y label=Power,
+  upper left=Keep satisfied,
+  upper right=Manage closely,
+  lower left=Monitor,
+  lower right=Keep informed]
+  \QuadrantPoint[below right]{1.6}{7.8}{Regulator}
+  \QuadrantPoint[above]{3.7}{6.2}{Legal Counsel}
+  \QuadrantPoint[below left]{8.8}{8.4}{Executive Sponsor}
+  \QuadrantPoint[above]{7.2}{6.8}{Product Owner}
+  \QuadrantPoint[above]{2.3}{1.9}{External Public}
+  \QuadrantPoint[below left]{8.8}{3.3}{End Users}
+  \QuadrantPoint[above]{7.0}{1.4}{Support Team}
+\end{analysisquadrants}</code></pre>
+            </div>
+            <figure class="fig">
+              <img src="ex-stakeholders.png" alt="Stakeholder Power vs. Interest quadrant matrix">
+              <figcaption><code>examples/ex-stakeholders.tex</code></figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <article class="ex-card">
+          <div class="ex-head">
+            <h3>2. Impact vs. Effort Prioritization Grid</h3>
+            <span class="ex-tag">Custom Quadrant Colors</span>
+          </div>
+          <p class="ex-desc">Prioritize engineering initiatives using semantic quadrant tints (<code>upper left color</code>, <code>upper right color</code>, <code>lower left color</code>, <code>lower right color</code>).</p>
+          <div class="ex-split">
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+              <pre><code>\begin{analysisquadrants}[
+  width=116mm,height=72mm,
+  x min=0,x max=10,y min=0,y max=10,
+  x split=5,y split=5,
+  x label=Implementation Effort,
+  y label=Business Impact,
+  upper left=Quick Wins,
+  upper right=Major Projects,
+  lower left=Fill-Ins,
+  lower right=Thankless Tasks,
+  upper left color=teal!9,
+  upper right color=blue!8,
+  lower left color=black!4,
+  lower right color=orange!9]
+  \QuadrantPoint[above right]{1.6}{8.0}{SSO Login}
+  \QuadrantPoint[below]{3.2}{6.4}{API Caching}
+  \QuadrantPoint[below]{7.5}{8.3}{Cloud Migration}
+  \QuadrantPoint[above left]{8.6}{6.2}{Search Engine}
+  \QuadrantPoint[above]{2.3}{2.0}{Dark Mode}
+  \QuadrantPoint[above]{7.6}{2.0}{Legacy Export}
+\end{analysisquadrants}</code></pre>
+            </div>
+            <figure class="fig">
+              <img src="ex-eisenhower.png" alt="Impact vs. Effort prioritization matrix">
+              <figcaption><code>examples/ex-eisenhower.tex</code></figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <article class="ex-card">
+          <div class="ex-head">
+            <h3>3. BCG Growth–Share Portfolio Matrix</h3>
+            <span class="ex-tag">Mixed Axis Scales</span>
+          </div>
+          <p class="ex-desc">Independent axis ranges (<code>0..10</code> for market share and <code>0..20</code> for percentage market growth) automatically scale points into the chart frame.</p>
+          <div class="ex-split">
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+              <pre><code>\begin{analysisquadrants}[
+  width=116mm,height=72mm,
+  x min=0,x max=10,y min=0,y max=20,
+  x split=5,y split=10,
+  x label=Relative Market Share,
+  y label=Market Growth Rate (\%),
+  upper left=Question Marks,
+  upper right=Stars,
+  lower left=Dogs,
+  lower right=Cash Cows]
+  \QuadrantPoint[below left]{8.6}{16.6}{Cloud Suite}
+  \QuadrantPoint[above]{6.7}{12.8}{AI Copilot}
+  \QuadrantPoint[below right]{1.6}{15.8}{Edge IoT}
+  \QuadrantPoint[below]{3.4}{12.5}{AR Studio}
+  \QuadrantPoint[above left]{8.6}{5.6}{Core ERP}
+  \QuadrantPoint[above]{6.6}{2.4}{Billing API}
+  \QuadrantPoint[above]{2.3}{3.4}{Desktop Sync}
+\end{analysisquadrants}</code></pre>
+            </div>
+            <figure class="fig">
+              <img src="ex-market.png" alt="BCG Growth-Share portfolio matrix">
+              <figcaption><code>examples/ex-market.tex</code></figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <article class="ex-card">
+          <div class="ex-head">
+            <h3>4. Portfolio Prioritization Cube (Value × Urgency × Confidence)</h3>
+            <span class="ex-tag">analysiscube</span>
+          </div>
+          <p class="ex-desc">Evaluate candidate initiatives across three normalized dimensions in <code>[0,1]^3</code>, pairing <code>\CubePoint</code> with <code>analysis cube back</code> drop lines to anchor depth on the base plane.</p>
+          <div class="ex-split">
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+              <pre><code>\begin{analysiscube}[
+  size=52mm,
+  x label=Value,y label=Urgency,z label=Confidence]
+  \draw[analysis cube back] (.80,.82,.80) -- (.80,.82,0);
+  \draw[analysis cube back] (.72,.22,.68) -- (.72,.22,0);
+  \draw[analysis cube back] (.26,.76,.66) -- (.26,.76,0);
+  \draw[analysis cube back] (.76,.68,.28) -- (.76,.68,0);
+  \draw[analysis cube back] (.22,.20,.24) -- (.22,.20,0);
+  \CubePoint[above]{.80}{.82}{.80}{P1: Core API}
+  \CubePoint[below left]{.72}{.22}{.68}{P2: Mobile Sync}
+  \CubePoint[below left]{.26}{.76}{.66}{P3: Audit Log}
+  \CubePoint[below right]{.76}{.68}{.28}{P4: AI Search}
+  \CubePoint[above right]{.22}{.20}{.24}{P5: Legacy UI}
 \end{analysiscube}</code></pre>
-</main>
+            </div>
+            <figure class="fig">
+              <img src="ex-cube-portfolio.png" alt="3D Portfolio Analysis Cube: Value, Urgency, Confidence">
+              <figcaption><code>examples/ex-cube-portfolio.tex</code></figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <article class="ex-card">
+          <div class="ex-head">
+            <h3>5. Engineering Risk Cube (Probability × Impact × Detectability)</h3>
+            <span class="ex-tag">analysiscube</span>
+          </div>
+          <p class="ex-desc">Visualize FMEA-style risk profiles in three dimensions, highlighting high-probability, high-impact, low-detectability threats in the upper-back octant.</p>
+          <div class="ex-split">
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+              <pre><code>\begin{analysiscube}[
+  size=52mm,
+  x label=Probability,y label=Impact,z label=Detectability]
+  \draw[analysis cube back] (.80,.82,.78) -- (.80,.82,0);
+  \draw[analysis cube back] (.26,.78,.64) -- (.26,.78,0);
+  \draw[analysis cube back] (.68,.22,.62) -- (.68,.22,0);
+  \draw[analysis cube back] (.78,.72,.26) -- (.78,.72,0);
+  \draw[analysis cube back] (.22,.22,.22) -- (.22,.22,0);
+  \CubePoint[above]{.80}{.82}{.78}{Auth Bypass}
+  \CubePoint[below left]{.26}{.78}{.64}{DB Failover}
+  \CubePoint[below left]{.68}{.22}{.62}{Rate Limit}
+  \CubePoint[below right]{.78}{.72}{.26}{Data Drift}
+  \CubePoint[above right]{.22}{.22}{.22}{UI Glitch}
+\end{analysiscube}</code></pre>
+            </div>
+            <figure class="fig">
+              <img src="ex-cube-risk.png" alt="3D Engineering Risk Cube: Probability, Impact, Detectability">
+              <figcaption><code>examples/ex-cube-risk.tex</code></figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="alt" id="install">
+      <div class="wrap">
+        <h2 class="sec-title">Install &amp; source</h2>
+        <p class="sec-sub">Generated from a single literate source, <code>modeltex-quadrants.dtx</code>. Run <code>latex modeltex-quadrants.ins</code> to extract <code>modeltex-quadrants.sty</code>, and <code>lualatex modeltex-quadrants.dtx</code> twice to compile the manual. Requires <code>modeltex-base</code>. License: LPPL 1.3c.</p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button" data-copy>Copy</button>
+          <pre><code>latex modeltex-quadrants.ins
+lualatex modeltex-quadrants.dtx
+lualatex modeltex-quadrants.dtx</code></pre>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Macro / Environment</th>
+              <th>Key options</th>
+              <th>Coordinates</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>\begin{analysisquadrants}[...]</code></td>
+              <td><code>width</code>, <code>height</code>, <code>x/y min</code>, <code>x/y max</code>, <code>x/y split</code>, <code>x/y label</code>, <code>upper/lower left/right</code>, quadrant <code>color</code> keys</td>
+              <td>Normalized <code>(0,0)..(1,1)</code> for TikZ overlays</td>
+            </tr>
+            <tr>
+              <td><code>\QuadrantPoint[pos]{x}{y}{label}</code></td>
+              <td>Any TikZ node placement (default <code>above right</code>)</td>
+              <td>Data units within <code>[x min, x max] × [y min, y max]</code></td>
+            </tr>
+            <tr>
+              <td><code>\begin{analysiscube}[...]</code></td>
+              <td><code>size</code> (default <code>42mm</code>), <code>x label</code>, <code>y label</code>, <code>z label</code></td>
+              <td>3D unit cube <code>[0,1]^3</code> with splits at <code>0.5</code></td>
+            </tr>
+            <tr>
+              <td><code>\CubePoint[pos]{x}{y}{z}{label}</code></td>
+              <td>Any TikZ node placement (default <code>above right</code>)</td>
+              <td>Normalized coordinates <code>x, y, z ∈ [0, 1]</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="family">
+      <div class="wrap">
+        <h2 class="sec-title">The ModelTeX family</h2>
+        <p class="sec-sub">All packages share the same visual design language and the common <code>modeltex-base</code> core.</p>
+        <div class="family-pills">
+          <a class="family-pill hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-base/">modeltex-base</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-tables/">modeltex-tables</a>
+          <a class="family-pill current" href="https://xexeo.github.io/ModelTeX-quadrants/">modeltex-quadrants</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-uml/">modeltex-uml</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-bpmn/">modeltex-bpmn</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-er/">modeltex-er</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-dfd/">modeltex-dfd</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-idef/">modeltex-idef</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-dmn/">modeltex-dmn</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-bmm/">modeltex-bmm</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-essence/">modeltex-essence</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-pertcpm/">modeltex-pertcpm</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-aris/">modeltex-aris</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-organogram/">modeltex-organogram</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-archimate/">modeltex-archimate</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ai-note">
+    <div class="wrap">By Geraldo Xexéo, Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro. Declaration of AI use: package and bilingual documentation developed with AI assistance; human review pending.</div>
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.parentElement.querySelector('pre code');
+        if (!code) return;
+        navigator.clipboard.writeText(code.textContent).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = prev;
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      });
+    });
+  </script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
 </html>
