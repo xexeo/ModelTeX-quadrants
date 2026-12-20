@@ -40,7 +40,7 @@
           <img class="hero-logo" src="../logo.png" alt="Logo do modeltex-quadrants">
         </div>
         <div class="badges">
-          <span class="badge stable">v0.1.0</span>
+          <span class="badge stable">v0.2.0</span>
           <span class="badge neutral">LaTeX / TikZ</span>
           <span class="badge neutral">LPPL 1.3c</span>
         </div>
@@ -252,7 +252,24 @@
             </figure>
           </div>
         </article>
-      </div>
+        <article class="example-card">
+          <h3>Quadrantes e cubo em preto e branco</h3>
+          <p>A versão 0.2.0 permite nomear pontos em vistas do ModelTeX-basic. A opção monocromática usa traços pretos e preenchimento branco.</p>
+          <pre><code>\noindent
+\begin{analysisquadrants}[collect,monochrome,width=68mm,height=38mm,
+  x label={Interest},y label={Power}]
+  \QuadrantViewPoint{team}{.25}{.75}{Team}
+  \QuadrantViewPoint[above left]{sponsor}{.78}{.58}{Sponsor}
+\end{analysisquadrants}
+\par\medskip\noindent
+\begin{analysiscube}[collect,monochrome,size=34mm,
+  x label=Value,y label=Cost,z label=Confidence]
+  \CubeViewPoint[above]{example}{.4}{.5}{.65}{Case A}
+\end{analysiscube}</code></pre>
+          <div class="fig"><img src="../ex-monochrome.png" alt="Gráfico de quadrantes e cubo em preto e branco com pontos nomeados"></div>
+          <p><a href="../ex-monochrome.tex">Código LaTeX</a></p>
+        </article>
+        </div>
     </section>
 
     <section class="alt" id="install">

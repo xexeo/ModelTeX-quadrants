@@ -40,7 +40,7 @@
           <img class="hero-logo" src="logo.png" alt="modeltex-quadrants logo">
         </div>
         <div class="badges">
-          <span class="badge stable">v0.1.0</span>
+          <span class="badge stable">v0.2.0</span>
           <span class="badge neutral">LaTeX / TikZ</span>
           <span class="badge neutral">LPPL 1.3c</span>
         </div>
@@ -252,13 +252,30 @@
             </figure>
           </div>
         </article>
-      </div>
+        <article class="example-card">
+          <h3>Monochrome quadrant and cube</h3>
+          <p>Version 0.2.0 supports named points in ModelTeX-basic views. The monochrome option uses black strokes and white fills.</p>
+          <pre><code>\noindent
+\begin{analysisquadrants}[collect,monochrome,width=68mm,height=38mm,
+  x label={Interest},y label={Power}]
+  \QuadrantViewPoint{team}{.25}{.75}{Team}
+  \QuadrantViewPoint[above left]{sponsor}{.78}{.58}{Sponsor}
+\end{analysisquadrants}
+\par\medskip\noindent
+\begin{analysiscube}[collect,monochrome,size=34mm,
+  x label=Value,y label=Cost,z label=Confidence]
+  \CubeViewPoint[above]{example}{.4}{.5}{.65}{Case A}
+\end{analysiscube}</code></pre>
+          <div class="fig"><img src="ex-monochrome.png" alt="A black-and-white quadrant chart and a projected cube with named points"></div>
+          <p><a href="ex-monochrome.tex">LaTeX source</a></p>
+        </article>
+        </div>
     </section>
 
     <section class="alt" id="install">
       <div class="wrap">
         <h2 class="sec-title">Install &amp; source</h2>
-        <p class="sec-sub">Generated from a single literate source, <code>modeltex-quadrants.dtx</code>. Run <code>latex modeltex-quadrants.ins</code> to extract <code>modeltex-quadrants.sty</code>, and <code>lualatex modeltex-quadrants.dtx</code> twice to compile the manual. Requires <code>modeltex-base</code>. License: LPPL 1.3c.</p>
+        <p class="sec-sub">Generated from a single literate source, <code>modeltex-quadrants.dtx</code>. Run <code>latex modeltex-quadrants.ins</code> to extract <code>modeltex-quadrants.sty</code>, and <code>lualatex modeltex-quadrants.dtx</code> twice to compile the manual. Requires <code>modeltex-base</code> 0.6.4. License: LPPL 1.3c.</p>
         <div class="code-wrap">
           <button class="copy-btn" type="button" data-copy>Copy</button>
           <pre><code>latex modeltex-quadrants.ins

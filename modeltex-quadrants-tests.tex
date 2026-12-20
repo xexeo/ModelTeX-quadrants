@@ -1,0 +1,43 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\ifcsname QuadrantViewPoint\endcsname\else
+  \PackageError{modeltex-quadrants-tests}{Missing named view point}{}\fi
+\newcommand\AssertAnalysisNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{modeltex-quadrants-tests}{Missing marker #1}{}\fi}
+\newcount\AnalysisViews
+\AddToHook{env/basicdiagram/begin}{\global\advance\AnalysisViews by 1}
+\extractcolorspec{mtQuadrantOne}\OriginalAnalysisColor
+\begin{analysisquadrants}[collect,monochrome,width=80pt,height=60pt,
+  x min=0,x max=10,y min=0,y max=10]
+  \BasicEdge{forward}{center}{target}{comparison}
+  \QuadrantViewPoint{center}{5}{5}{Center}
+  \QuadrantViewPoint[above left]{target}{9}{8}{Target}
+  \QuadrantPoint{2}{2}{Anonymous}
+  \ModelTeXViewAnnotation{%
+    \AssertAnalysisNode{analysis-point-1}%
+    \AssertAnalysisNode{analysis-frame}%
+    \path let \p1=(center.center) in \pgfextra{%
+      \ifdim\x1=40pt\else\PackageError{modeltex-quadrants-tests}{Bad x coordinate}{}\fi
+      \ifdim\y1=30pt\else\PackageError{modeltex-quadrants-tests}{Bad y coordinate}{}\fi};}
+\end{analysisquadrants}\par
+\extractcolorspec{mtQuadrantOne}\CurrentAnalysisColor
+\ifx\OriginalAnalysisColor\CurrentAnalysisColor\else
+  \PackageError{modeltex-quadrants-tests}{Monochrome leaked}{}\fi
+\begin{analysiscube}[collect,monochrome,size=24mm]
+  \CubeViewPoint{center}{.5}{.5}{.5}{Center}
+  \CubePoint{.2}{.2}{.2}{Another point}
+  \ModelTeXViewAnnotation{\AssertAnalysisNode{center}\AssertAnalysisNode{analysis-point-1}}
+\end{analysiscube}\par
+\begin{analysisquadrants}[width=65pt,height=45pt]
+  \QuadrantViewPoint{visible}{.5}{.5}{Immediate}
+  \AssertAnalysisNode{visible}
+  \draw (visible) -- (1,1);
+\end{analysisquadrants}\par
+\ifnum\AnalysisViews=3\else
+  \PackageError{modeltex-quadrants-tests}{Expected three independent views}{}\fi
+\begin{tikzpicture}\node[draw=red]{Plain TikZ};\end{tikzpicture}
+\end{document}

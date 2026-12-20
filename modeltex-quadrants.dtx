@@ -3,8 +3,9 @@
 %<*driver>
 \documentclass[a4paper,11pt]{ltxdoc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{modeltex-quadrants}
-\usepackage{hyperref}
+\usepackage[hyperindex=false]{hyperref}
 \usepackage{fvextra}
 \DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
   {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
@@ -15,10 +16,32 @@
 % \fi
 % \title{\textsf{modeltex-quadrants}\\\large Quadrant charts and analysis cubes}
 % \author{Geraldo Xexéo}
-% \date{Version 0.1.0}
+% \date{Version 0.2.0}
 % \maketitle
 % Four-quadrant charts with numeric axes and projected cubes with three criteria.
 % \tableofcontents
+% \part{Introduction}
+% \section{Qualitative decisions on numeric axes}
+% A quadrant chart compares observations on two scales. Each split defines
+% a decision threshold, independently of the shape of the drawing. For
+% example, interest and power can help prioritize communication with
+% stakeholders. A projected cube adds a third criterion. Its projection
+% shows relative positions qualitatively and does not change point values.
+%
+% \part{Diagram models and examples}
+% \section{Minimal charts}
+% These minimal charts use named view points. The half-scale marks in
+% the monochrome cube are still distinguished from the frame by line style.
+% \VerbatimInput[fontsize=\footnotesize]{examples/monochrome-body.tex}
+% \input{examples/monochrome-body.tex}
+%
+% \section{Stakeholders and three-criterion portfolio}
+% The quadrant example uses a 0--10 scale with an asymmetric split. The
+% cube shows labels placed on opposite sides of different marks.
+% \VerbatimInput[fontsize=\footnotesize]{examples/demo-body.tex}
+% \input{examples/demo-body.tex}
+%
+% \part{Reference and verification}
 % \section{Quadrant charts}
 % \texttt{analysisquadrants} accepts titles for the four regions, axis labels
 % and fill colors. The keys \verb!x min!, \verb!x max!, \verb!y min! and
@@ -34,25 +57,61 @@
 %
 % \section{Three-criterion analysis}
 % \texttt{analysiscube} projects a unit cube with divisions at \(0.5\).
-% \verb!size! sets the length of a unit before projection. Use \verb!x label!,
-% \verb!y label! and \verb!z label! to describe the axes. Place a labeled point
-% with \verb!\CubePoint[placement]{x}{y}{z}{label}!, using normalized coordinates.
-% The styles \verb!analysis axes!, \verb!analysis split!, \verb!analysis mark!
-% and \verb!analysis label! can be configured with TikZ.
+% The \texttt{size} option sets the length of a unit before projection.
+% Use \texttt{x label}, \texttt{y label} and \texttt{z label} to name the axes.
+% Call \cs{CubePoint} with three normalized coordinates and a label.
+% Its optional TikZ keys control the position of the label.
 %
-% \section{Example}
-% \input{examples/demo-body.tex}
+% You can restyle the projected axes with \texttt{analysis axes} and the
+% dividers with \texttt{analysis split}. Use \texttt{analysis mark} for the
+% point marker and \texttt{analysis label} for the label.
+%
+% \section{Shared view and printing}
+% Both environments use ModelTeX-basic and the ModelTeX-base 0.6.4 core.
+% The data coordinates are declared by the caller; Diagram Common maps
+% them to the chart scale or cube projection. Diagram Interchange holds
+% the named point occurrences; Diagram Graphics draws the frame, dividers,
+% markers and labels.
+%
+% The flag \texttt{collect} stages the chart frame and point marks.
+% Use named marks as \cs{BasicEdge} endpoints. The final annotation phase
+% runs \cs{ModelTeXViewAnnotation} callbacks after the points exist.
+% Use \cs{QuadrantViewPoint} or
+% \cs{CubeViewPoint} with an identifier after the optional label options
+% and before the coordinates. The previously available point commands
+% assign figure-local identifiers themselves. The reserved identifiers
+% start with \texttt{analysis-point-}; the frame is \texttt{analysis-frame}.
+% The default is immediate plotting, which preserves TikZ overlays in
+% source order. In a collected view, put overlays that must appear above
+% the marks in a ModelTeX annotation.
+%
+% Set \texttt{monochrome} on either environment for white backgrounds and
+% black lines and labels. This setting wins over the four region colors
+% and is local to the figure. The default preserves the original palette.
+%
+% \section{Verification}
+% Run \verb|latex modeltex-quadrants.ins| to extract the files.
+% Compile this manual, the demo and \texttt{modeltex-quadrants-tests.tex}
+% with pdfLaTeX and LuaLaTeX. The suite tests named markers, data coordinate
+% normalization, restoration of the palette, repeated identifiers in
+% consecutive views, and coexistence with immediate TikZ.
 %
 % \section{Canvases}
 % Use \texttt{canvaskit} for the books' canvases. A model-specific canvas can be
 % defined in an optional extension with its public declaration primitives.
 % \StopEventually{}
+% \part{Annotated implementation}
 % \section{Implementation}
 %    \begin{modeltexmanualcode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
-\ProvidesPackage{modeltex-quadrants}[2026/12/19 v0.1.0 Quadrant charts and analysis cubes]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-quadrants}[2026/12/20 v0.2.0 Quadrant charts and analysis cubes]
+\RequirePackage{modeltex-basic}[2026/12/20]
+%    \end{modeltexmanualcode}
+% The palette supplies the two chart types with styles for the visible
+% frame, dividers, titles, marks and hidden cube edges. Printing mode
+% overrides the palette and the tinted strokes inside the chart group.
+%    \begin{modeltexmanualcode}
 \definecolor{mtQuadrantInk}{HTML}{274269}
 \definecolor{mtQuadrantOne}{HTML}{E4F1F6}
 \definecolor{mtQuadrantTwo}{HTML}{E8EDF9}
@@ -66,8 +125,44 @@
   analysis label/.style={font=\small,text=mtQuadrantInk,align=center,inner sep=2pt},
   analysis cube back/.style={analysis axes,densely dotted,draw=mtQuadrantInk!55}
 }
+%    \end{modeltexmanualcode}
+% The renderer adapter records a callback and a stable view identifier
+% when collection is requested. In immediate mode it honors the original
+% source order. The anonymous public commands allocate identifiers in the
+% chart group; a named point keeps the supplied identifier. The projection
+% callback receives unexpanded coordinates and markup, with the figure's
+% scales still in scope at rendering time.
+%    \begin{modeltexmanualcode}
+\newif\ifmtanalysis@collect
+\newif\ifmtanalysis@mono
+\newcount\mtanalysis@point
+\newcommand\mtanalysis@palette{%
+  \ifmtanalysis@mono
+    \ModelTeXMonochrome
+    \colorlet{mtQuadrantInk}{black}%
+    \colorlet{mtQuadrantOne}{white}%
+    \colorlet{mtQuadrantTwo}{white}%
+    \colorlet{mtQuadrantThree}{white}%
+    \colorlet{mtQuadrantFour}{white}%
+    \def\mtquadrantcolorll{white}\def\mtquadrantcolorlr{white}%
+    \def\mtquadrantcolorul{white}\def\mtquadrantcolorur{white}%
+    \tikzset{analysis split/.append style={draw=black},
+      analysis cube back/.append style={draw=black}}%
+  \fi}
+\long\def\mtanalysis@shape#1#2{%
+  \ifmtanalysis@collect
+    \ModelTeXStageNode{#1}{#2}%
+  \else
+    #2%
+  \fi}
+\long\def\mtanalysis@anonymous#1{%
+  \advance\mtanalysis@point by 1
+  \edef\mtanalysis@next{\unexpanded{#1}{analysis-point-\the\mtanalysis@point}}%
+  \mtanalysis@next}
 \pgfkeys{
   /modeltex quadrants/.is family,/modeltex quadrants,
+  collect/.is if=mtanalysis@collect,
+  monochrome/.is if=mtanalysis@mono,
   width/.store in=\mtquadrantwidth,
   height/.store in=\mtquadrantheight,
   x min/.store in=\mtquadrantxmin,x max/.store in=\mtquadrantxmax,
@@ -80,12 +175,19 @@
   lower right color/.store in=\mtquadrantcolorlr,
   upper left color/.store in=\mtquadrantcolorul,
   upper right color/.store in=\mtquadrantcolorur,
-  defaults/.style={width=100mm,height=64mm,x min=0,x max=1,y min=0,y max=1,
+  defaults/.style={collect=false,monochrome=false,width=100mm,height=64mm,x min=0,x max=1,y min=0,y max=1,
     x split=auto,y split=auto,x label={},y label={},upper left={},upper right={},
     lower left={},lower right={},lower left color=mtQuadrantThree,
     lower right color=mtQuadrantFour,upper left color=mtQuadrantTwo,
     upper right color=mtQuadrantOne}
 }
+%    \end{modeltexmanualcode}
+% Quadrants use independent data ranges. Validate both split points, then
+% normalize to the axes' unit coordinate system. The validator preserves
+% the original fallback if TeX is configured to continue after the error.
+% The first shape draws the frame; any forward edges are drawn over its
+% points during the shared edge phase.
+%    \begin{modeltexmanualcode}
 \newcommand{\mtquadrantvalidate}{%
   \def\mtquadrantauto{auto}%
   \ifx\mtquadrantxsplit\mtquadrantauto
@@ -123,24 +225,37 @@
     \pgfkeys{/modeltex quadrants,defaults,#1}\mtquadrantvalidate
     \pgfmathsetmacro{\mtquadrantxs}{(\mtquadrantxsplit-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}
     \pgfmathsetmacro{\mtquadrantys}{(\mtquadrantysplit-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}
-    \begin{tikzpicture}[x=\mtquadrantwidth,y=\mtquadrantheight]
-      \mtquadrantdraw
+    \mtanalysis@point=0
+    \mtanalysis@palette
+    \begin{basicdiagram}[x=\mtquadrantwidth,y=\mtquadrantheight]
+      \mtanalysis@shape{analysis-frame}{\mtquadrantdraw\coordinate (analysis-frame) at (0,0);}
   }
-  {\end{tikzpicture}}
+  {\end{basicdiagram}}
 \NewDocumentCommand\QuadrantPoint{O{above right} m m m}
-  {%
-    \pgfmathsetmacro{\mtquadrantpx}{(#2-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}
-    \pgfmathsetmacro{\mtquadrantpy}{(#3-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}
-    \node[analysis mark] at (\mtquadrantpx,\mtquadrantpy) {};
-    \node[analysis label,#1] at (\mtquadrantpx,\mtquadrantpy) {#4};
-  }
+  {\mtanalysis@anonymous{\mtanalysis@quadrantpoint{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\QuadrantViewPoint{O{above right} m m m m}
+  {\mtanalysis@quadrantpoint{#1}{#3}{#4}{#5}{#2}}
+\long\def\mtanalysis@quadrantpoint#1#2#3#4#5{%
+  \mtanalysis@shape{#5}{%
+    \pgfmathsetmacro{\mtquadrantpx}{(#2-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}%
+    \pgfmathsetmacro{\mtquadrantpy}{(#3-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}%
+    \node[analysis mark] (#5) at (\mtquadrantpx,\mtquadrantpy) {};
+    \node[analysis label,#1] at (#5.center) {#4};}}
 
 \pgfkeys{
   /modeltex cube/.is family,/modeltex cube,
+  collect/.is if=mtanalysis@collect,
+  monochrome/.is if=mtanalysis@mono,
   size/.store in=\mtcubesize,
   x label/.store in=\mtcubexlabel,y label/.store in=\mtcubeylabel,z label/.store in=\mtcubezlabel,
-  defaults/.style={size=42mm,x label={},y label={},z label={}}
+  defaults/.style={collect=false,monochrome=false,size=42mm,x label={},y label={},z label={}}
 }
+%    \end{modeltexmanualcode}
+% The cube projects three unit coordinates onto the same Basic view.
+% Draw its faces before the visible frame. The point renderer uses the
+% projected marker as its label anchor, with either an anonymous or a
+% named occurrence. Neither the cube nor the marker changes data values.
+%    \begin{modeltexmanualcode}
 \newcommand{\mtcubedraw}{%
   \fill[mtQuadrantThree] (0,0,0)--(1,0,0)--(1,0,1)--(0,0,1)--cycle;
   \fill[mtQuadrantOne] (1,0,0)--(1,1,0)--(1,1,1)--(1,0,1)--cycle;
@@ -159,17 +274,227 @@
     \pgfkeys{/modeltex cube,defaults,#1}%
     \pgfmathsetlengthmacro{\mtcubedepthx}{.55*(\mtcubesize)}%
     \pgfmathsetlengthmacro{\mtcubedepthy}{.34*(\mtcubesize)}%
-    \begin{tikzpicture}[
+    \mtanalysis@point=0
+    \mtanalysis@palette
+    \begin{basicdiagram}[
       x={(\mtcubesize,0pt)},
       y={(\mtcubedepthx,\mtcubedepthy)},
       z={(0pt,\mtcubesize)}]
-      \mtcubedraw
+      \mtanalysis@shape{analysis-frame}{\mtcubedraw\coordinate (analysis-frame) at (0,0,0);}
   }
-  {\end{tikzpicture}}
+  {\end{basicdiagram}}
 \NewDocumentCommand\CubePoint{O{above right} m m m m}
-  {%
-    \node[analysis mark] at (#2,#3,#4) {};
-    \node[analysis label,#1] at (#2,#3,#4) {#5};
-  }
+  {\mtanalysis@anonymous{\mtanalysis@cubepoint{#1}{#2}{#3}{#4}{#5}}}
+\NewDocumentCommand\CubeViewPoint{O{above right} m m m m m}
+  {\mtanalysis@cubepoint{#1}{#3}{#4}{#5}{#6}{#2}}
+\long\def\mtanalysis@cubepoint#1#2#3#4#5#6{%
+  \mtanalysis@shape{#6}{%
+    \node[analysis mark] (#6) at (#2,#3,#4) {};
+    \node[analysis label,#1] at (#6.center) {#5};}}
 %</package>
 %    \end{modeltexmanualcode}
+% \iffalse
+%<*mono>
+\noindent
+\begin{analysisquadrants}[collect,monochrome,width=68mm,height=38mm,
+  x label={Interest},y label={Power}]
+  \QuadrantViewPoint{team}{.25}{.75}{Team}
+  \QuadrantViewPoint[above left]{sponsor}{.78}{.58}{Sponsor}
+\end{analysisquadrants}
+\par\medskip\noindent
+\begin{analysiscube}[collect,monochrome,size=34mm,
+  x label=Value,y label=Cost,z label=Confidence]
+  \CubeViewPoint[above]{example}{.4}{.5}{.65}{Case A}
+\end{analysiscube}
+%</mono>
+% \fi
+% \iffalse
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\ifcsname QuadrantViewPoint\endcsname\else
+  \PackageError{modeltex-quadrants-tests}{Missing named view point}{}\fi
+\newcommand\AssertAnalysisNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{modeltex-quadrants-tests}{Missing marker #1}{}\fi}
+\newcount\AnalysisViews
+\AddToHook{env/basicdiagram/begin}{\global\advance\AnalysisViews by 1}
+\extractcolorspec{mtQuadrantOne}\OriginalAnalysisColor
+\begin{analysisquadrants}[collect,monochrome,width=80pt,height=60pt,
+  x min=0,x max=10,y min=0,y max=10]
+  \BasicEdge{forward}{center}{target}{comparison}
+  \QuadrantViewPoint{center}{5}{5}{Center}
+  \QuadrantViewPoint[above left]{target}{9}{8}{Target}
+  \QuadrantPoint{2}{2}{Anonymous}
+  \ModelTeXViewAnnotation{%
+    \AssertAnalysisNode{analysis-point-1}%
+    \AssertAnalysisNode{analysis-frame}%
+    \path let \p1=(center.center) in \pgfextra{%
+      \ifdim\x1=40pt\else\PackageError{modeltex-quadrants-tests}{Bad x coordinate}{}\fi
+      \ifdim\y1=30pt\else\PackageError{modeltex-quadrants-tests}{Bad y coordinate}{}\fi};}
+\end{analysisquadrants}\par
+\extractcolorspec{mtQuadrantOne}\CurrentAnalysisColor
+\ifx\OriginalAnalysisColor\CurrentAnalysisColor\else
+  \PackageError{modeltex-quadrants-tests}{Monochrome leaked}{}\fi
+\begin{analysiscube}[collect,monochrome,size=24mm]
+  \CubeViewPoint{center}{.5}{.5}{.5}{Center}
+  \CubePoint{.2}{.2}{.2}{Another point}
+  \ModelTeXViewAnnotation{\AssertAnalysisNode{center}\AssertAnalysisNode{analysis-point-1}}
+\end{analysiscube}\par
+\begin{analysisquadrants}[width=65pt,height=45pt]
+  \QuadrantViewPoint{visible}{.5}{.5}{Immediate}
+  \AssertAnalysisNode{visible}
+  \draw (visible) -- (1,1);
+\end{analysisquadrants}\par
+\ifnum\AnalysisViews=3\else
+  \PackageError{modeltex-quadrants-tests}{Expected three independent views}{}\fi
+\begin{tikzpicture}\node[draw=red]{Plain TikZ};\end{tikzpicture}
+\end{document}
+%</test>
+% \fi
+% \iffalse
+%<*ex-demo-body>
+\subsection*{Stakeholder power and interest}
+\begin{analysisquadrants}[
+  width=105mm,height=65mm,
+  x min=0,x max=10,y min=0,y max=10,x split=6,y split=5,
+  x label=Interest,y label=Power,
+  upper left=Keep satisfied,upper right=Manage closely,
+  lower left=Monitor,lower right=Keep informed]
+  \QuadrantPoint{2}{2}{Visitors}
+  \QuadrantPoint[below left]{8}{8}{Sponsor}
+  \QuadrantPoint{7}{3}{Users}
+\end{analysisquadrants}
+
+\subsection*{Three-criterion cube}
+\begin{analysiscube}[size=44mm,x label=Benefit,y label=Urgency,z label=Confidence]
+  \CubePoint{.25}{.24}{.31}{A}
+  \CubePoint[above]{.56}{.55}{.72}{B}
+\end{analysiscube}
+%</ex-demo-body>
+% \fi
+% \iffalse
+%<*ex-demo>
+\documentclass[a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\section*{Quadrant charts and analysis cubes}
+\input{examples/demo-body.tex}
+\end{document}
+%</ex-demo>
+% \fi
+% \iffalse
+%<*ex-ex-cube-portfolio>
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysiscube}[
+  size=52mm,
+  x label=Value,y label=Urgency,z label=Confidence]
+  \draw[analysis cube back] (.80,.82,.80) -- (.80,.82,0);
+  \draw[analysis cube back] (.72,.22,.68) -- (.72,.22,0);
+  \draw[analysis cube back] (.26,.76,.66) -- (.26,.76,0);
+  \draw[analysis cube back] (.76,.68,.28) -- (.76,.68,0);
+  \draw[analysis cube back] (.22,.20,.24) -- (.22,.20,0);
+  \CubePoint[above]{.80}{.82}{.80}{P1: Core API}
+  \CubePoint[below left]{.72}{.22}{.68}{P2: Mobile Sync}
+  \CubePoint[below left]{.26}{.76}{.66}{P3: Audit Log}
+  \CubePoint[below right]{.76}{.68}{.28}{P4: AI Search}
+  \CubePoint[above right]{.22}{.20}{.24}{P5: Legacy UI}
+\end{analysiscube}
+\end{document}
+%</ex-ex-cube-portfolio>
+% \fi
+% \iffalse
+%<*ex-ex-cube-risk>
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysiscube}[
+  size=52mm,
+  x label=Probability,y label=Impact,z label=Detectability]
+  \draw[analysis cube back] (.80,.82,.78) -- (.80,.82,0);
+  \draw[analysis cube back] (.26,.78,.64) -- (.26,.78,0);
+  \draw[analysis cube back] (.68,.22,.62) -- (.68,.22,0);
+  \draw[analysis cube back] (.78,.72,.26) -- (.78,.72,0);
+  \draw[analysis cube back] (.22,.22,.22) -- (.22,.22,0);
+  \CubePoint[above]{.80}{.82}{.78}{Auth Bypass}
+  \CubePoint[below left]{.26}{.78}{.64}{DB Failover}
+  \CubePoint[below left]{.68}{.22}{.62}{Rate Limit}
+  \CubePoint[below right]{.78}{.72}{.26}{Data Drift}
+  \CubePoint[above right]{.22}{.22}{.22}{UI Glitch}
+\end{analysiscube}
+\end{document}
+%</ex-ex-cube-risk>
+% \fi
+% \iffalse
+%<*ex-ex-eisenhower>
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysisquadrants}[
+  width=116mm,height=72mm,
+  x min=0,x max=10,y min=0,y max=10,x split=5,y split=5,
+  x label=Implementation Effort,y label=Business Impact,
+  upper left=Quick Wins,upper right=Major Projects,
+  lower left=Fill-Ins,lower right=Thankless Tasks,
+  upper left color=teal!9,upper right color=blue!8,
+  lower left color=black!4,lower right color=orange!9]
+  \QuadrantPoint[above right]{1.6}{8.0}{SSO Login}
+  \QuadrantPoint[below]{3.2}{6.4}{API Caching}
+  \QuadrantPoint[below]{7.5}{8.3}{Cloud Migration}
+  \QuadrantPoint[above left]{8.6}{6.2}{Search Engine}
+  \QuadrantPoint[above]{2.3}{2.0}{Dark Mode}
+  \QuadrantPoint[above]{7.6}{2.0}{Legacy Export}
+\end{analysisquadrants}
+\end{document}
+%</ex-ex-eisenhower>
+% \fi
+% \iffalse
+%<*ex-ex-market>
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysisquadrants}[
+  width=116mm,height=72mm,
+  x min=0,x max=10,y min=0,y max=20,x split=5,y split=10,
+  x label=Relative Market Share,y label=Market Growth Rate (\%),
+  upper left=Question Marks,upper right=Stars,
+  lower left=Dogs,lower right=Cash Cows]
+  \QuadrantPoint[below left]{8.6}{16.6}{Cloud Suite}
+  \QuadrantPoint[above]{6.7}{12.8}{AI Copilot}
+  \QuadrantPoint[below right]{1.6}{15.8}{Edge IoT}
+  \QuadrantPoint[below]{3.4}{12.5}{AR Studio}
+  \QuadrantPoint[above left]{8.6}{5.6}{Core ERP}
+  \QuadrantPoint[above]{6.6}{2.4}{Billing API}
+  \QuadrantPoint[above]{2.3}{3.4}{Desktop Sync}
+\end{analysisquadrants}
+\end{document}
+%</ex-ex-market>
+% \fi
+% \iffalse
+%<*ex-ex-stakeholders>
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysisquadrants}[
+  width=116mm,height=72mm,
+  x min=0,x max=10,y min=0,y max=10,x split=5.5,y split=5,
+  x label=Interest,y label=Power,
+  upper left=Keep satisfied,upper right=Manage closely,
+  lower left=Monitor,lower right=Keep informed]
+  \QuadrantPoint[below right]{1.6}{7.8}{Regulator}
+  \QuadrantPoint[above]{3.7}{6.2}{Legal Counsel}
+  \QuadrantPoint[below left]{8.8}{8.4}{Executive Sponsor}
+  \QuadrantPoint[above]{7.2}{6.8}{Product Owner}
+  \QuadrantPoint[above]{2.3}{1.9}{External Public}
+  \QuadrantPoint[below left]{8.8}{3.3}{End Users}
+  \QuadrantPoint[above]{7.0}{1.4}{Support Team}
+\end{analysisquadrants}
+\end{document}
+%</ex-ex-stakeholders>
+% \fi
